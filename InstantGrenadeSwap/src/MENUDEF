@@ -1,0 +1,4 @@
+AddOptionMenu "ModOptionsMenu"
+{
+  ModHeader "Instant Grenade Launcher Swap", "patman", "", ""
+}

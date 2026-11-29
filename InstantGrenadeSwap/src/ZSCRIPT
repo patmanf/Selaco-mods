@@ -1,0 +1,19 @@
+version "4.15.1"
+
+class pat_InstantGlSwap : StaticEventHandler
+{
+  override void WorldTick() {
+    let plr = players[consolePlayer];
+    if (!plr || !plr.ReadyWeapon) return;
+
+    let gl = GrenadeLauncher(plr.ReadyWeapon);
+    if (!gl || gl.grenadeID == gl.swappingID) return;
+    
+    let psp = plr.FindPSprite(PSP_WEAPON);
+    if (psp && gl.InStateSequence(psp.curState, gl.ResolveState("AltFire"))) {
+      gl.grenadeID = gl.swappingID;
+      gl.loadGrenadeType();
+      gl.SetWeaponState("ReallyReady");
+    }
+  }
+}
