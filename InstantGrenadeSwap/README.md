@@ -1,5 +1,5 @@
 make grenade launcher switch grenade types instantly
 
-<img width="558" height="255" alt="swap" src="https://github.com/user-attachments/assets/a2322854-c48f-4e25-93c8-04795d27dd3b" />
+<img width="527" height="294" alt="swap" src="https://github.com/user-attachments/assets/2bb42212-38f9-451c-a11e-e43f0c5cd836" />
 
 workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3848359383
