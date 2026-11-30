@@ -37,6 +37,9 @@
 					"build pk3"
 				],
 				"command": "copy ../../${fileWorkspaceFolderBasename}.pk3 ../../Staging; copy thumbnail.png ../../Staging/${fileWorkspaceFolderBasename}.png",
+				"options": {
+					"cwd": "${fileWorkspaceFolder}"
+				},
 				"problemMatcher": []
 			}
 		]
