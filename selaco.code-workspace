@@ -1,47 +1,50 @@
 {
-	"folders": [
-		{
-			"path": "PreviousThrowableBind"
-		},
-		{
-			"path": "InstantGrenadeSwap"
-		}
-	],
-	"tasks": {
-		"version": "2.0.0",
-		"tasks": [
-			{
-				"label": "build pk3",
-				"type": "shell",
-				"command": "7z a -tzip ../../../${fileWorkspaceFolderBasename}.pk3",
-				"options": {
-					"cwd": "${fileWorkspaceFolder}/src"
-				}
-			},
-			{
-				"label": "launch selaco",
-				"type": "shell",
-				"dependsOn": [
-					"build pk3"
-				],
-				"command": "start 'steam://rungameid/1592280'",
-				"group": {
-					"kind": "build",
-					"isDefault": true
-				}
-			},
-			{
-				"label": "stage",
-				"type": "shell",
-				"dependsOn": [
-					"build pk3"
-				],
-				"command": "copy ../../${fileWorkspaceFolderBasename}.pk3 ../../Staging; copy thumbnail.png ../../Staging/${fileWorkspaceFolderBasename}.png",
-				"options": {
-					"cwd": "${fileWorkspaceFolder}"
-				},
-				"problemMatcher": []
-			}
-		]
-	}
+  "folders": [
+    {
+      "path": "PreviousThrowableBind"
+    },
+    {
+      "path": "InstantGrenadeSwap"
+    },
+    {
+      "path": "ToggleGasMaskBind"
+    }
+  ],
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "build pk3",
+        "type": "shell",
+        "command": "7z a -tzip -up0q0 '../../../${fileWorkspaceFolderBasename}.pk3'",
+        "options": {
+          "cwd": "${fileWorkspaceFolder}/src"
+        }
+      },
+      {
+        "label": "launch selaco",
+        "type": "shell",
+        "dependsOn": [
+          "build pk3"
+        ],
+        "command": "start 'steam://rungameid/1592280'",
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "stage",
+        "type": "shell",
+        "dependsOn": [
+          "build pk3"
+        ],
+        "command": "copy ../../${fileWorkspaceFolderBasename}.pk3 ../../Staging; copy thumbnail.png ../../Staging/${fileWorkspaceFolderBasename}.png",
+        "options": {
+          "cwd": "${fileWorkspaceFolder}"
+        },
+        "problemMatcher": [ ]
+      }
+    ]
+  }
 }

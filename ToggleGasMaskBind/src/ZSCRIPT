@@ -1,0 +1,13 @@
+version "4.15.1"
+
+class pat_GasMaskToggle : StaticEventHandler
+{
+  const G = "GasMask";
+  override void NetworkProcess(ConsoleEvent e) {
+    if (e.Name ~== "pat_gask") {
+		  let d = Dawn(players[e.player].mo);
+      if (!d) return;
+      d.countInv(G) > 0 ? d.A_TakeInventory(G, 1) : d.A_GiveInventory(G, 1);
+    }
+  }
+}
