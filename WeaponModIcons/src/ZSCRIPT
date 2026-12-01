@@ -1,0 +1,120 @@
+version "4.15.1"
+
+class pat_WeaponModIconHUD : HUDElementStartup
+{
+  Map<Name, TextureID> iconMap;
+  TextureID backTex, backGasTex, defaultTex;
+  
+  Array<TextureID> drawIcons;
+  int selectedIndex;
+
+  private TextureID getTex(String name) {
+    let tex = TexMan.CheckForTexture("/Graphics/pat_WeaponModIcons/pwmi_" .. name .. ".png");
+    makeTexReady(tex);
+    return tex;
+  }
+
+  override HUDElement init() {
+    Super.init();
+    
+    backTex = getTex("back");
+    backGasTex = getTex("backgassy");
+    defaultTex = getTex("default");
+
+    iconMap.Insert("AltFireCricketZoom",        getTex("zoom"));
+    iconMap.Insert("AltFireCricketDoubleTap",   getTex("double"));
+    iconMap.Insert("AltFireCricketTripleTap",   getTex("triple"));
+    iconMap.Insert("AltFireCricketStormShield", getTex("shield"));
+
+    iconMap.Insert("AltFireSMGZoom",            getTex("zoom"));
+    iconMap.Insert("AltFireSMGDualWield",       getTex("double"));
+    iconMap.Insert("AltFireSMGControlledShots", getTex("controlledshots"));
+    iconMap.Insert("AltFireSMGShockDart",       getTex("shockdart"));
+
+    iconMap.Insert("AltfireShotgunZoom",          getTex("zoom"));
+    iconMap.Insert("AltfireShotgunRecoil",        getTex("blowback"));
+    iconMap.Insert("altfireShotgunDoubleBarrel",  getTex("double"));
+    iconMap.Insert("AltFireShotgunSlugShell",     getTex("head"));
+    iconMap.Insert("altfireShotgunDragonsBreath", getTex("fire"));
+    
+    iconMap.Insert("AltFireRifleZoom",      getTex("zoom"));
+    iconMap.Insert("AltFireRifleBurst",     getTex("triple"));
+    iconMap.Insert("AltFireRifleBurstZoom", getTex("zoomtriple"));
+    iconMap.Insert("AltFireRifleLauncher",  getTex("explosion"));
+    iconMap.Insert("AltFireScarabMode",     getTex("orb"));
+    
+    iconMap.Insert("AltfireGrenadeLauncherTraditional",   getTex("grenade"));
+    iconMap.Insert("AltfireGrenadeLauncherRocket",        getTex("rocket"));
+    iconMap.Insert("AltfireGrenadeLauncherProximity",     getTex("proximity"));
+    iconMap.Insert("AltfireGrenadeLauncherHighExplosive", getTex("explosion"));
+    iconMap.Insert("AltfireGrenadeLauncherTeddy11",       getTex("teddy11"));
+    
+    iconMap.Insert("AltFireRemoteBombSequential",   getTex("sequential"));
+    iconMap.Insert("AltFireRemoteBombSimultaneous", getTex("simultaneous"));
+    iconMap.Insert("AltFireRemoteBombFire",         getTex("fire"));
+
+    iconMap.Insert("AltfireNailZoom",    getTex("zoom"));
+    iconMap.Insert("AltfireNailBomb",    getTex("explosion"));
+    iconMap.Insert("AltfireNailTurret",  getTex("turret"));
+    iconMap.Insert("AltfireNailShotgun", getTex("shotgun"));
+
+    iconMap.Insert("AltfireHMGZoom",    getTex("zoom"));
+    iconMap.Insert("AltfireHMGMountUp", getTex("mount"));
+    
+    iconMap.Insert("AltFirePlasmaRifleZoom",  getTex("zoom"));
+    iconMap.Insert("AltFirePlasmaRifleChain", getTex("cascade"));
+    iconMap.Insert("AltFirePlasmaRifleBomb",  getTex("orb"));
+
+    iconMap.Insert("AltFireLaserRifleIncendiaryRay", getTex("fire"));
+    iconMap.Insert("AltFireLaserRifleFreezeRay",     getTex("freeze"));
+
+    iconMap.Insert("AltfireDMRZoomTraditional", getTex("zoom"));
+    iconMap.Insert("AltfireDMRZoomCharger",     getTex("zoomcharge"));
+    iconMap.Insert("AltFireDMRBoltAction",      getTex("head"));
+
+    iconMap.Insert("AltFireRailgunZoom", getTex("zoom"));
+    iconMap.Insert("AltFireRailgunASMD", getTex("orb"));
+
+    return self;
+  }
+
+  override bool tick() {
+    Super.tick();
+
+    let wep = player && player.player ? SelacoWeapon(player.player.readyWeapon) : null;
+    if (!wep) return false;
+
+    Array<WeaponAltFire> alts;
+    WeaponAltFire.FindSwappableAltFires(wep.getClass(), alts);
+
+    drawIcons.Clear();
+    selectedIndex = -1;
+    
+    for (int i = 0; i < alts.Size(); i++) {
+      let name = alts[i].GetClassName();
+      drawIcons.Push(iconMap.CheckValue(name) ? iconMap.Get(name) : defaultTex);
+      if (alts[i].isEnabled()) selectedIndex = i;
+    }
+
+    return false;
+  }
+
+  override void draw(double fracTic, float alpha, Vector2 shake, Vector2 momentum) {
+    double x = -(owner.screenPadding.left + (owner.hasGasMask > 0 ? 50 : 75));
+    double y = -(owner.screenPadding.bottom + (owner.hasGasMask > 0 ? 55 : 70));
+    Vector2 pos = (x, y) + shake + momentum;
+    Vector2 scale = (48, 48);
+    
+    int flags = DR_SCREEN_BOTTOM | DR_SCREEN_RIGHT | DR_SCALE_IS_SIZE;
+    let back = owner.hasGasMask > 0 ? backGasTex : backTex;
+    
+    for (int i = 0; i < drawIcons.size(); i++) {
+      let sel = i == selectedIndex;
+      let a = sel ? alpha : (alpha * 0.25);
+      let d = sel ? 0 : 255;
+      DrawTexAdvanced(back,         pos, flags, a, scale, d);
+      DrawTexAdvanced(drawIcons[i], pos, flags, a, scale, d);
+      pos.Y -= scale.Y;
+    }
+  }
+}
