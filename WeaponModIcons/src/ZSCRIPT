@@ -107,7 +107,7 @@ class pat_WeaponModIconHUD : HUDElementStartup
 
   override void draw(double fracTic, float alpha, Vector2 shake, Vector2 momentum) {
     double x = -(owner.screenPadding.left + (owner.hasGasMask > 0 ? 50 : 75));
-    double y = -(owner.screenPadding.bottom + (owner.hasGasMask > 0 ? 55 : 70));
+    double y = -(owner.screenPadding.bottom + 60);
     Vector2 pos = (x, y) + shake + momentum;
     Vector2 scale = (48, 48);
     
