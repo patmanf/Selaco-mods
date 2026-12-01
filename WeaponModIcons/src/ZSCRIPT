@@ -8,6 +8,8 @@ class pat_WeaponModIconHUD : HUDElementStartup
   Array<TextureID> drawIcons;
   int selectedIndex;
 
+  PieDrawer pie;
+
   private TextureID getTex(String name) {
     let tex = TexMan.CheckForTexture("/Graphics/pat_WeaponModIcons/pwmi_" .. name .. ".png");
     makeTexReady(tex);
@@ -16,7 +18,11 @@ class pat_WeaponModIconHUD : HUDElementStartup
 
   override HUDElement init() {
     Super.init();
-    
+
+    pie = new("PieDrawer");
+    pie.Init("TNT1");
+    pie.degreesStart = 90;
+
     backTex = getTex("back");
     backGasTex = getTex("backgassy");
     defaultTex = getTex("default");
@@ -105,16 +111,35 @@ class pat_WeaponModIconHUD : HUDElementStartup
     Vector2 pos = (x, y) + shake + momentum;
     Vector2 scale = (48, 48);
     
+    bool swapping = player.bSwitchingWeaponKit && !player.bSwitchingThrowableKit;
     int flags = DR_SCREEN_BOTTOM | DR_SCREEN_RIGHT | DR_SCALE_IS_SIZE;
     let back = owner.hasGasMask > 0 ? backGasTex : backTex;
     
     for (int i = 0; i < drawIcons.size(); i++) {
-      let sel = i == selectedIndex;
+      let sel = i == selectedIndex && !swapping;
       let a = sel ? alpha : (alpha * 0.25);
       let d = sel ? 0 : 255;
-      DrawTexAdvanced(back,         pos, flags, a, scale, d);
+
+      DrawTexAdvanced(back, pos, flags, a, scale, d);
+
+      if (swapping && i == selectedIndex) {
+        double prog = (level.totalTime + fracTic - 1 - player.lastWeaponKitSwitch) / TICRATE;
+        drawPie(prog, back, pos, flags, alpha * 0.75, scale);
+        a = alpha * 0.5;
+      }
+
       DrawTexAdvanced(drawIcons[i], pos, flags, a, scale, d);
       pos.Y -= scale.Y;
     }
+  }
+
+  void drawPie(double prog, TextureID back, Vector2 pos, int flags, float alpha, Vector2 scale) {
+    adjustXY(pos.X, pos.Y, flags);
+    bool gassy = (owner.hasGasMask > 0);
+    pie.degreesStart = gassy ? 0 : 90;
+    pie.degreesEnd = pie.degreesStart + Clamp(prog, 0, 1) * (gassy ? 180 : 360);
+    pie.tex = back;
+    pie.Build();
+    pie.Draw(pos * owner.scale, scale * owner.scale, 0, alpha);
   }
 }
