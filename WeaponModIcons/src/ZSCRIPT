@@ -20,8 +20,7 @@ class pat_WeaponModIconHUD : HUDElementStartup
     Super.init();
 
     pie = new("PieDrawer");
-    pie.Init("TNT1");
-    pie.degreesStart = 90;
+    pie.Init("");
 
     backTex = getTex("back");
     backGasTex = getTex("backgassy");
@@ -106,23 +105,24 @@ class pat_WeaponModIconHUD : HUDElementStartup
   }
 
   override void draw(double fracTic, float alpha, Vector2 shake, Vector2 momentum) {
-    double x = -(owner.screenPadding.left + (owner.hasGasMask > 0 ? 50 : 75));
+    bool gassy = owner.hasGasMask > 0;
+    double x = -(owner.screenPadding.left + (gassy ? 50 : 75));
     double y = -(owner.screenPadding.bottom + 60);
     Vector2 pos = (x, y) + shake + momentum;
     Vector2 scale = (48, 48);
     
     bool swapping = player.bSwitchingWeaponKit && !player.bSwitchingThrowableKit;
     int flags = DR_SCREEN_BOTTOM | DR_SCREEN_RIGHT | DR_SCALE_IS_SIZE;
-    let back = owner.hasGasMask > 0 ? backGasTex : backTex;
+    let back = gassy ? backGasTex : backTex;
     
     for (int i = 0; i < drawIcons.size(); i++) {
-      let sel = i == selectedIndex && !swapping;
-      let a = sel ? alpha : (alpha * 0.25);
-      let d = sel ? 0 : 255;
+      let selected = i == selectedIndex;
+      let a = (selected && !swapping) ? alpha : (alpha * 0.25);
+      let d = selected ? 0 : 255;
 
       DrawTexAdvanced(back, pos, flags, a, scale, d);
 
-      if (swapping && i == selectedIndex) {
+      if (selected && swapping) {
         double prog = (level.totalTime + fracTic - 1 - player.lastWeaponKitSwitch) / TICRATE;
         drawPie(prog, back, pos, flags, alpha * 0.75, scale);
         a = alpha * 0.5;
@@ -135,7 +135,7 @@ class pat_WeaponModIconHUD : HUDElementStartup
 
   void drawPie(double prog, TextureID back, Vector2 pos, int flags, float alpha, Vector2 scale) {
     adjustXY(pos.X, pos.Y, flags);
-    bool gassy = (owner.hasGasMask > 0);
+    bool gassy = owner.hasGasMask > 0;
     pie.degreesStart = gassy ? 0 : 90;
     pie.degreesEnd = pie.degreesStart + Clamp(prog, 0, 1) * (gassy ? 180 : 360);
     pie.tex = back;
