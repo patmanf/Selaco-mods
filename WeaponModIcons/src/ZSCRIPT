@@ -55,7 +55,7 @@ class pat_WeaponModIconHUD : HUDElementStartup
     iconMap.Insert("AltfireGrenadeLauncherTeddy11",       getTex("teddy11"));
     
     iconMap.Insert("AltFireRemoteBombSequential",   getTex("sequential"));
-    iconMap.Insert("AltFireRemoteBombSimultaneous", getTex("simultaneous"));
+    iconMap.Insert("AltFireRemoteBombSimultaneous", getTex("explosion"));
     iconMap.Insert("AltFireRemoteBombFire",         getTex("fire"));
 
     iconMap.Insert("AltfireNailZoom",    getTex("zoom"));
