@@ -15,7 +15,7 @@ AltFireRifleZoom                    : /Graphics/pat_WeaponModIcons/pwmi_zoom.png
 AltFireRifleBurst                   : /Graphics/pat_WeaponModIcons/pwmi_triple.png
 AltFireRifleBurstZoom               : /Graphics/pat_WeaponModIcons/pwmi_zoomtriple.png
 AltFireRifleLauncher                : /Graphics/pat_WeaponModIcons/pwmi_explosion.png
-AltFireScarabMode                   : /Graphics/pat_WeaponModIcons/pwmi_orb.png
+AltFireScarabMode                   : /Graphics/pat_WeaponModIcons/pwmi_orbthing.png
 AltfireGrenadeLauncherTraditional   : /Graphics/pat_WeaponModIcons/pwmi_grenade.png
 AltfireGrenadeLauncherRocket        : /Graphics/pat_WeaponModIcons/pwmi_rocket.png
 AltfireGrenadeLauncherProximity     : /Graphics/pat_WeaponModIcons/pwmi_proximity.png
@@ -32,11 +32,11 @@ AltfireHMGZoom                      : /Graphics/pat_WeaponModIcons/pwmi_zoom.png
 AltfireHMGMountUp                   : /Graphics/pat_WeaponModIcons/pwmi_mount.png
 AltFirePlasmaRifleZoom              : /Graphics/pat_WeaponModIcons/pwmi_zoom.png
 AltFirePlasmaRifleChain             : /Graphics/pat_WeaponModIcons/pwmi_cascade.png
-AltFirePlasmaRifleBomb              : /Graphics/pat_WeaponModIcons/pwmi_orb.png
+AltFirePlasmaRifleBomb              : /Graphics/pat_WeaponModIcons/pwmi_orbthing.png
 AltFireLaserRifleIncendiaryRay      : /Graphics/pat_WeaponModIcons/pwmi_fire.png
 AltFireLaserRifleFreezeRay          : /Graphics/pat_WeaponModIcons/pwmi_freeze.png
 AltfireDMRZoomTraditional           : /Graphics/pat_WeaponModIcons/pwmi_zoom.png
 AltfireDMRZoomCharger               : /Graphics/pat_WeaponModIcons/pwmi_zoomcharge.png
 AltFireDMRBoltAction                : /Graphics/pat_WeaponModIcons/pwmi_head.png
 AltFireRailgunZoom                  : /Graphics/pat_WeaponModIcons/pwmi_zoom.png
-AltFireRailgunASMD                  : /Graphics/pat_WeaponModIcons/pwmi_orb.png
+AltFireRailgunASMD                  : /Graphics/pat_WeaponModIcons/pwmi_orbthing.png
