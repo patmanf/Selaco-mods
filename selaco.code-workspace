@@ -22,7 +22,8 @@
         "command": "7z a -tzip -up0q0 '../../../${fileWorkspaceFolderBasename}.pk3'",
         "options": {
           "cwd": "${fileWorkspaceFolder}/src"
-        }
+        },
+        "problemMatcher": []
       },
       {
         "label": "launch selaco",
@@ -46,7 +47,7 @@
         "options": {
           "cwd": "${fileWorkspaceFolder}"
         },
-        "problemMatcher": [ ]
+        "problemMatcher": []
       }
     ]
   }
