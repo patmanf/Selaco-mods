@@ -1,20 +1,60 @@
 version "4.15.1"
 
-class pat_WeaponModIconHUD : HUDElementStartup
+class pat_WeaponModIconHandler : StaticEventHandler
 {
   Map<Name, TextureID> iconMap;
-  TextureID backTex, backGasTex, defaultTex;
+  TextureID defaultIcon;
   
+  clearscope static pat_WeaponModIconHandler Instance() {
+    return pat_WeaponModIconHandler(StaticEventHandler.Find("pat_WeaponModIconHandler"));
+  }
+
+  clearscope TextureID GetIcon(Name name) const {
+    return iconMap.CheckValue(name) ? iconMap.GetIfExists(name) : defaultIcon;
+  }
+  
+  override void OnRegister() {
+    LoadLumps();
+    defaultIcon = TexMan.CheckForTexture("/Graphics/pat_WeaponModIcons/pwmi_default.png");
+  }
+
+  private void LoadLumps() {
+    Array<String> lines;
+
+    int lump = -1;
+    while ((lump = Wads.FindLump("PATWMICO", lump + 1)) != -1) {
+      String raw = Wads.ReadLump(lump);
+      raw.Replace("\r\n", "\n");
+      raw.Split(lines, "\n", TOK_SKIPEMPTY);
+    }
+
+    foreach (line : lines) {
+      line.StripLeftRight();
+      if (line.Length() == 0) continue;
+
+      int i = line.IndexOf(":");
+      if (i == -1) continue;
+
+      String k = line.Left(i);
+      String v = line.Mid(i + 1);
+      k.StripLeftRight();
+      v.StripLeftRight();
+      if (k.Length() == 0 || v.Length() == 0) continue;
+
+      iconMap.Insert(Name(k), TexMan.CheckForTexture(v));
+    }
+  }
+}
+
+class pat_WeaponModIconHUD : HUDElementStartup
+{
+  pat_WeaponModIconHandler handler;
+  
+  TextureID backTex, backGasTex;
   Array<TextureID> drawIcons;
   int selectedIndex;
 
   PieDrawer pie;
-
-  private TextureID getTex(String name) {
-    let tex = TexMan.CheckForTexture("/Graphics/pat_WeaponModIcons/pwmi_" .. name .. ".png");
-    makeTexReady(tex);
-    return tex;
-  }
 
   override HUDElement init() {
     Super.init();
@@ -22,63 +62,10 @@ class pat_WeaponModIconHUD : HUDElementStartup
     pie = new("PieDrawer");
     pie.Init("");
 
-    backTex = getTex("back");
-    backGasTex = getTex("backgassy");
-    defaultTex = getTex("default");
+    handler = pat_WeaponModIconHandler.Instance();
 
-    iconMap.Insert("AltFireCricketZoom",        getTex("zoom"));
-    iconMap.Insert("AltFireCricketDoubleTap",   getTex("double"));
-    iconMap.Insert("AltFireCricketTripleTap",   getTex("triple"));
-    iconMap.Insert("AltFireCricketStormShield", getTex("shield"));
-
-    iconMap.Insert("AltFireSMGZoom",            getTex("zoom"));
-    iconMap.Insert("AltFireSMGDualWield",       getTex("double"));
-    iconMap.Insert("AltFireSMGControlledShots", getTex("controlledshots"));
-    iconMap.Insert("AltFireSMGShockDart",       getTex("shockdart"));
-
-    iconMap.Insert("AltfireShotgunZoom",          getTex("zoom"));
-    iconMap.Insert("AltfireShotgunRecoil",        getTex("blowback"));
-    iconMap.Insert("altfireShotgunDoubleBarrel",  getTex("double"));
-    iconMap.Insert("AltFireShotgunSlugShell",     getTex("head"));
-    iconMap.Insert("altfireShotgunDragonsBreath", getTex("fire"));
-    
-    iconMap.Insert("AltFireRifleZoom",      getTex("zoom"));
-    iconMap.Insert("AltFireRifleBurst",     getTex("triple"));
-    iconMap.Insert("AltFireRifleBurstZoom", getTex("zoomtriple"));
-    iconMap.Insert("AltFireRifleLauncher",  getTex("explosion"));
-    iconMap.Insert("AltFireScarabMode",     getTex("orb"));
-    
-    iconMap.Insert("AltfireGrenadeLauncherTraditional",   getTex("grenade"));
-    iconMap.Insert("AltfireGrenadeLauncherRocket",        getTex("rocket"));
-    iconMap.Insert("AltfireGrenadeLauncherProximity",     getTex("proximity"));
-    iconMap.Insert("AltfireGrenadeLauncherHighExplosive", getTex("explosion"));
-    iconMap.Insert("AltfireGrenadeLauncherTeddy11",       getTex("teddy11"));
-    
-    iconMap.Insert("AltFireRemoteBombSequential",   getTex("sequential"));
-    iconMap.Insert("AltFireRemoteBombSimultaneous", getTex("explosion"));
-    iconMap.Insert("AltFireRemoteBombFire",         getTex("fire"));
-
-    iconMap.Insert("AltfireNailZoom",    getTex("zoom"));
-    iconMap.Insert("AltfireNailBomb",    getTex("explosion"));
-    iconMap.Insert("AltfireNailTurret",  getTex("turret"));
-    iconMap.Insert("AltfireNailShotgun", getTex("shotgun"));
-
-    iconMap.Insert("AltfireHMGZoom",    getTex("zoom"));
-    iconMap.Insert("AltfireHMGMountUp", getTex("mount"));
-    
-    iconMap.Insert("AltFirePlasmaRifleZoom",  getTex("zoom"));
-    iconMap.Insert("AltFirePlasmaRifleChain", getTex("cascade"));
-    iconMap.Insert("AltFirePlasmaRifleBomb",  getTex("orb"));
-
-    iconMap.Insert("AltFireLaserRifleIncendiaryRay", getTex("fire"));
-    iconMap.Insert("AltFireLaserRifleFreezeRay",     getTex("freeze"));
-
-    iconMap.Insert("AltfireDMRZoomTraditional", getTex("zoom"));
-    iconMap.Insert("AltfireDMRZoomCharger",     getTex("zoomcharge"));
-    iconMap.Insert("AltFireDMRBoltAction",      getTex("head"));
-
-    iconMap.Insert("AltFireRailgunZoom", getTex("zoom"));
-    iconMap.Insert("AltFireRailgunASMD", getTex("orb"));
+    backTex = TexMan.CheckForTexture("/Graphics/pat_WeaponModIcons/pwmi_back.png");
+    backGasTex = TexMan.CheckForTexture("/Graphics/pat_WeaponModIcons/pwmi_backgassy.png");
 
     return self;
   }
@@ -97,7 +84,7 @@ class pat_WeaponModIconHUD : HUDElementStartup
     
     for (int i = 0; i < alts.Size(); i++) {
       let name = alts[i].GetClassName();
-      drawIcons.Push(iconMap.CheckValue(name) ? iconMap.Get(name) : defaultTex);
+      drawIcons.Push(handler.GetIcon(name));
       if (alts[i].isEnabled()) selectedIndex = i;
     }
 
