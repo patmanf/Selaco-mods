@@ -77,9 +77,16 @@ class pat_WeaponModIconHUD : HUDElementStartup {
     Array<WeaponAltFire> alts;
     WeaponAltFire.FindSwappableAltFires(wep.getClass(), alts);
 
-    drawIcons.Clear();
-    selectedIndex = -1;
-    
+    for (int i = 1; i < alts.Size(); i++) {
+      let alt = alts[i];
+      int j = i - 1;
+      while (j >= 0 && alts[j].workshopOrder > alt.workshopOrder) {
+        alts[j + 1] = alts[j];
+        j--;
+      }
+      alts[j + 1] = alt;
+    }
+
     for (int i = 0; i < alts.Size(); i++) {
       let name = alts[i].GetClassName();
       drawIcons.Push(handler.GetIcon(name));
