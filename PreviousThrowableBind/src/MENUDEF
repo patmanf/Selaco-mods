@@ -1,5 +1,5 @@
 AddOptionMenu "ModOptionsMenu"
 {
-  ModHeader "Previous Throwable Keybind", "patman", "", ""
+  ModHeader "Previous Throwable Keybind", "patman", "", "/Graphics/pat_PreviousThrowableBind.png"
   Control "Previous Throwable", "netevent pat_PrevGadget"
 }

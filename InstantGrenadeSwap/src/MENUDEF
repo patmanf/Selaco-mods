@@ -1,4 +1,4 @@
 AddOptionMenu "ModOptionsMenu"
 {
-  ModHeader "Instant Grenade Launcher Swap", "patman", "", ""
+  ModHeader "Instant Grenade Launcher Swap", "patman", "", "/Graphics/pat_InstantGrenadeSwap.png"
 }
