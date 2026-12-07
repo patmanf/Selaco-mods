@@ -1,4 +1,4 @@
 AddOptionMenu "ModOptionsMenu"
 {
-  ModHeader "Weapon Mod Icons", "patman", "", ""
+  ModHeader "$PAT_WMI_TITLE", "patman", "", "/graphics/pat_WeaponModIcons/pwmi_banner.png"
 }
