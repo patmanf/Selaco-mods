@@ -1,7 +1,6 @@
 version "4.15.1"
 
-class pat_WeaponModIconHandler : StaticEventHandler
-{
+class pat_WeaponModIconHandler : StaticEventHandler {
   Map<Name, TextureID> iconMap;
   TextureID defaultIcon;
   
@@ -46,8 +45,7 @@ class pat_WeaponModIconHandler : StaticEventHandler
   }
 }
 
-class pat_WeaponModIconHUD : HUDElementStartup
-{
+class pat_WeaponModIconHUD : HUDElementStartup {
   pat_WeaponModIconHandler handler;
   
   TextureID backTex, backGasTex;
