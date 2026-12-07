@@ -47,12 +47,16 @@ class pat_WeaponModIconHandler : StaticEventHandler {
 
 class pat_WeaponModIconHUD : HUDElementStartup {
   pat_WeaponModIconHandler handler;
+  PieDrawer pie;
   
   TextureID backTex, backGasTex;
   Array<TextureID> drawIcons;
   int selectedIndex;
-
-  PieDrawer pie;
+  
+  Vector2 iconPos, iconSpacing, iconScale;
+  bool isSwapping, isGassy;
+  int drawFlags;
+  float shakeMul;
 
   override HUDElement init() {
     Super.init();
@@ -71,6 +75,9 @@ class pat_WeaponModIconHUD : HUDElementStartup {
   override bool tick() {
     Super.tick();
 
+    drawIcons.Clear();
+    selectedIndex = -1;
+
     let wep = player && player.player ? SelacoWeapon(player.player.readyWeapon) : null;
     if (!wep) return false;
 
@@ -87,49 +94,84 @@ class pat_WeaponModIconHUD : HUDElementStartup {
       alts[j + 1] = alt;
     }
 
-    for (int i = 0; i < alts.Size(); i++) {
-      let name = alts[i].GetClassName();
-      drawIcons.Push(handler.GetIcon(name));
-      if (alts[i].isEnabled()) selectedIndex = i;
-    }
+    foreach (alt : alts) {
+      if (alt.isEnabled()) selectedIndex = drawIcons.Size();
+      else if (patWMI_currentOnly) continue;
 
+      drawIcons.Push(handler.GetIcon(alt.GetClassName()));
+    }
+  
+    isSwapping = player.bSwitchingWeaponKit && !player.bSwitchingThrowableKit;
+    isGassy = owner.hasGasMask > 0;
+
+    UpdatePos();
+    
     return false;
   }
 
+  private void UpdatePos() {
+    int count = drawIcons.size();
+    int space = patWMI_size + patWMI_spacing;
+    let center = ((count * space) - patWMI_spacing) / 2;
+    iconScale.X = iconScale.Y = patWMI_size;
+
+    switch (patWMI_location) {
+      default:
+      case 0: // bottom right
+        iconSpacing = (0, space);
+        drawFlags = DR_SCREEN_BOTTOM | DR_SCREEN_RIGHT | DR_SCALE_IS_SIZE;
+        iconPos.X = -owner.screenPadding.left - (isGassy ? 50 : 75);
+        iconPos.Y = -owner.screenPadding.bottom - 60 - center;
+        break;
+      
+      case 1: // bottom
+        iconSpacing = (space, 0);
+        drawFlags = DR_SCREEN_BOTTOM | DR_SCREEN_HCENTER | DR_SCALE_IS_SIZE;
+        iconPos.X = -center;
+        iconPos.Y = -owner.screenPadding.bottom - iconScale.Y + (isGassy ? -12 : 30);
+        break;
+
+      case 2: // below crosshair
+      case 3: // crosshair
+        iconSpacing = (space, 0);
+        drawFlags = DR_SCREEN_CENTER | DR_SCALE_IS_SIZE;
+        iconPos.X = -center;
+        iconPos.Y = -iconScale.Y / 2;
+
+        if (patWMI_location == 2) iconPos.Y += 25 + owner.calcCrosshairHeight();
+        break;
+    }
+
+    iconPos += (patWMI_xOffset * 5, -patWMI_yOffset * 5);
+  }
+
   override void draw(double fracTic, float alpha, Vector2 shake, Vector2 momentum) {
-    bool gassy = owner.hasGasMask > 0;
-    double x = -(owner.screenPadding.left + (gassy ? 50 : 75));
-    double y = -(owner.screenPadding.bottom + 60);
-    Vector2 pos = (x, y) + shake + momentum;
-    Vector2 scale = (48, 48);
-    
-    bool swapping = player.bSwitchingWeaponKit && !player.bSwitchingThrowableKit;
-    int flags = DR_SCREEN_BOTTOM | DR_SCREEN_RIGHT | DR_SCALE_IS_SIZE;
-    let back = gassy ? backGasTex : backTex;
-    
-    for (int i = 0; i < drawIcons.size(); i++) {
-      let selected = i == selectedIndex;
-      let a = (selected && !swapping) ? alpha : (alpha * 0.25);
-      let d = selected ? 0 : 255;
+    Vector2 pos = iconPos + ((shake += momentum) * patWMI_shake);
 
-      DrawTexAdvanced(back, pos, flags, a, scale, d);
+    let back = isGassy ? backGasTex : backTex;
+    
+    for (int i = 0; i < drawIcons.Size(); i++) {
+      bool isSelected = i == selectedIndex;
+      float a = (isSelected && !isSwapping) ? alpha : (alpha * 0.2);
+      int d = isSelected ? 0 : 255;
 
-      if (selected && swapping) {
+      DrawTexAdvanced(back, pos, drawFlags, a * patWMI_backAlpha, iconScale, d);
+
+      if (isSelected && isSwapping) {
         double prog = (level.totalTime + fracTic - 1 - player.lastWeaponKitSwitch) / TICRATE;
-        drawPie(prog, back, pos, flags, alpha * 0.75, scale);
+        drawPie(prog, back, pos, drawFlags, alpha * patWMI_backAlpha * 0.75, iconScale);
         a = alpha * 0.5;
       }
 
-      DrawTexAdvanced(drawIcons[i], pos, flags, a, scale, d);
-      pos.Y -= scale.Y;
+      DrawTexAdvanced(drawIcons[i], pos, drawFlags, a, iconScale, d);
+      pos += iconSpacing;
     }
   }
 
   void drawPie(double prog, TextureID back, Vector2 pos, int flags, float alpha, Vector2 scale) {
     adjustXY(pos.X, pos.Y, flags);
-    bool gassy = owner.hasGasMask > 0;
-    pie.degreesStart = gassy ? 0 : 90;
-    pie.degreesEnd = pie.degreesStart + Clamp(prog, 0, 1) * (gassy ? 180 : 360);
+    pie.degreesStart = isGassy ? 0 : 90;
+    pie.degreesEnd = pie.degreesStart + Clamp(prog, 0, 1) * (isGassy ? 180 : 360);
     pie.tex = back;
     pie.Build();
     pie.Draw(pos * owner.scale, scale * owner.scale, 0, alpha);

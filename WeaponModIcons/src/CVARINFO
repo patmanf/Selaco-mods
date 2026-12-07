@@ -1,0 +1,8 @@
+nosave int patWMI_location = 0;
+nosave int patWMI_xOffset = 0;
+nosave int patWMI_yOffset = 0;
+nosave float patWMI_spacing = 0;
+nosave float patWMI_size = 48;
+nosave float patWMI_shake = 1;
+nosave float patWMI_backAlpha = 1;
+nosave bool patWMI_currentOnly = false;

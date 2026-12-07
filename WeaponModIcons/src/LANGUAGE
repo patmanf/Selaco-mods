@@ -1,3 +1,18 @@
 [enu default] 
 
 PAT_WMI_TITLE="Weapon Mod Icons";
+
+PAT_WMI_CFG_LOCATION = "Location";
+PAT_WMI_CFG_LOCATION_0 = "Bottom Right";
+PAT_WMI_CFG_LOCATION_1 = "Bottom Center";
+PAT_WMI_CFG_LOCATION_2 = "Below Crosshair";
+PAT_WMI_CFG_LOCATION_3 = "Crosshair";
+
+PAT_WMI_CFG_XOFFSET = "Horizontal Offset";
+PAT_WMI_CFG_YOFFSET = "Vertical Offset";
+PAT_WMI_CFG_SIZE = "Icon Size";
+PAT_WMI_CFG_SPACING = "Icon Spacing";
+PAT_WMI_CFG_BGALPHA = "Background Opacity";
+PAT_WMI_CFG_CURRENTONLY = "Current Only";
+
+PAT_WMI_CFG_SHAKE = "Shake";

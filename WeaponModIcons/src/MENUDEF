@@ -1,4 +1,30 @@
 AddOptionMenu "ModOptionsMenu"
 {
   ModHeader "$PAT_WMI_TITLE", "patman", "", "/graphics/pat_WeaponModIcons/pwmi_banner.png"
+  
+  Option "$PAT_WMI_CFG_LOCATION", "patWMI_location", "patWMI_location"
+  Slider "\t$PAT_WMI_CFG_XOFFSET", "patWMI_xOffset", -100, 100, 5, 0
+  Slider "\t$PAT_WMI_CFG_YOFFSET", "patWMI_yOffset", -100, 100, 5, 0
+  Space 20
+  Slider "$PAT_WMI_CFG_SPACING", "patWMI_spacing", 0, 200, 5, 0
+  Slider "$PAT_WMI_CFG_SIZE", "patWMI_size", 30, 90, 5, 0
+  Space 20
+  Option "$PAT_WMI_CFG_SHAKE", "patWMI_shake", "patWMI_shake"
+  Option "$PAT_WMI_CFG_CURRENTONLY", "patWMI_currentOnly", "YesOrNo"
+  Slider "$PAT_WMI_CFG_BGALPHA", "patWMI_backAlpha", 0, 1, 0.05, 2
+}
+
+OptionValue "patWMI_location"
+{
+  0, "$PAT_WMI_CFG_LOCATION_0"
+  1, "$PAT_WMI_CFG_LOCATION_1"
+  2, "$PAT_WMI_CFG_LOCATION_2"
+  3, "$PAT_WMI_CFG_LOCATION_3"
+}
+
+OptionValue "patWMI_shake"
+{
+  1,    "$SETTING_ON"
+  0.45, "$SETTING_REDUCED"
+  0,    "$SETTING_OFF"
 }
