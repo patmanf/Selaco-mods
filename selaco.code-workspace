@@ -10,6 +10,9 @@
       "path": "WeaponModIcons"
     },
     {
+      "path": "MoveWeaponBar"
+    },
+    {
       "path": "ToggleGasMaskBind"
     }
   ],
