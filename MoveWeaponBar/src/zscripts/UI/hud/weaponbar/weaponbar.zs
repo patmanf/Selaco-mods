@@ -33,24 +33,80 @@ class Weaponbar ui {
 
   String slotKeybinds[10];
 
-  const bottomOffset = 305;   // Bar starts at bottomOffset above the bottom of the screen
-  const spacing = 20;         // Space between weapons
-  const vertSpacing = 105;
-  const iconSize = 64;        // Size of each icon slot (squared)
-  const selIconSizeX = 72;    // Size of selection icon
-  const selIconSizeY = 72;    // Y
-  const numScale = 1.1;       // number font scale
-  const numLowerScale = 0.85; // number (lower) font scale
-  const numVertSpacing = 7;   // Number vertical padding above icon
-  const numLowerVertSpacing = 10;  // Number vertical padding below icon
+  Vector2 startPos;
+  Vector2 fntSize;
+  float spacing;              // Space between weapons
+  float vertSpacing;
+  int iconSize;               // Size of each icon slot (squared)
+  int selIconSize;            // Size of selection icon
+  float numScale;             // number font scale
+  float numLowerScale;        // number (lower) font scale
+  float numVertSpacing;       // Number vertical padding above icon
+  float numLowerVertSpacing;  // Number vertical padding below icon
+
+  int drawSlotCount;
+  int drawSlots[10];
+  int drawSlotSizes[10];
 
   const selInTime = 0.11;     // Time to animate selection frame in
   const selOutTime = 0.11;    // Ditto Out
   const appearTime = 0.06;    // Fade in time for whole bar (roughly 2 ticks)
   const disappearTime = 0.2;  // Time to fade out after being on screen too long
-  const appearLength = 2;     // Stay on for this long before fading out
 
-  const ITICKRATE = double(1.0/35.0);
+  const ITICKRATE = double(1.0 / 35.0);
+
+  void updateDrawVars() {
+    if (bstate == BAR_HIDDEN) return;
+    float s = patWpnBar_scale;
+    spacing = 20 * s;
+    vertSpacing = 105 * s;
+    iconSize = 64 * s;
+    selIconSize = 72 * s;
+    numScale = 1.1 * s;
+    numLowerScale = 0.85 * s;
+    numVertSpacing = 7 * s;
+    numLowerVertSpacing = 10 * s;
+
+    if (!patWpnBar_showAmmo)
+      vertSpacing -= numVertSpacing + numLowerVertSpacing;
+
+    fntSize = (fnt.GetCharWidth("0"), fnt.GetHeight()) * numScale;
+
+    // Find occupied weapon slots
+    drawSlotCount = 0;
+    for (int x = 0; x < 10; x++) {
+      int slotSize = player.weapons.SlotSize(x);
+      for (int y = 0; y < slotSize; y++) {
+        if (player.mo.FindInventory(player.weapons.GetWeapon(x, y))) {
+          drawSlotSizes[drawSlotCount] = slotSize;
+          drawSlots[drawSlotCount++] = x;
+          break;
+        }
+      }
+    }
+    
+    switch (patWpnBar_location) {
+      case 2:   // left
+        startPos.X = 5;
+        break;
+      case 3:   // right
+        startPos.X = virtualScreenSize.X - (drawSlotCount * (iconSize + spacing)) - 5;
+        break;
+      default:  // center
+        startPos.X = (virtualScreenSize.x / 2.0) - ((drawSlotCount * (iconSize + spacing)) / 2.0);
+        break;
+    }
+
+    int yOff = patWpnBar_yOffset * 10;
+    switch (patWpnBar_location) {
+      case 0:   // bottom
+        startPos.Y = virtualScreenSize.Y - 305 - yOff;
+        break;
+      default:  // top
+        startPos.Y = (patWpnBar_showKey ? (fntSize.Y + numVertSpacing) : 0) + 5 + yOff;
+        break;
+    }
+  }
 
   void Init() {
     fnt = "SEL21OFONT";
@@ -127,7 +183,7 @@ class Weaponbar ui {
       bstate = BAR_HIDDEN;
       stateTime = time;
     }
-    else if (bstate == BAR_SHOWING && time - stateTime >= appearLength) {
+    else if (bstate == BAR_SHOWING && time - stateTime >= patWpnBar_duration) {
       bstate = BAR_DISAPPEARING;
       stateTime = time;
     }
@@ -159,6 +215,8 @@ class Weaponbar ui {
         }
       }
     }
+
+    updateDrawVars();
   }
 
   protected int InvCount(class<Inventory> inv, int defValue = 0) {
@@ -169,138 +227,126 @@ class Weaponbar ui {
   void Draw(uint ticks, double tm, double a = 1.0, Vector2 offset = (0, 0)) {
     if (bstate == BAR_HIDDEN) return;
 
-    int slotCount;
-    int slots[10];
     Dawn d = Dawn(player.mo);
+    Vector2 vSize = virtualScreenSize;
 
     double time = (double(ticks) * ITICKRATE) + (tm * ITICKRATE);
     double stateTM = bstate == BAR_APPEARING ?  clamp((time - stateTime) / appearTime, 0.0, 1.0) : clamp((time - stateTime) / disappearTime, 0.0, 1.0);    // State TM is only used for these two states
 
     if (bstate != BAR_SHOWING)
       a *= bstate == BAR_APPEARING ? stateTM : 1.0 - stateTM;
-
-    Vector2 fntSize = (fnt.GetCharWidth("0"), fnt.GetHeight()) * numScale;
-    Vector2 size = virtualScreenSize;
-    float scHalfWidth = size.x / 2.0;
-
-    // Find occupied weapon slots
-    for (int x = 0; x < 10; x++) {
-      for (int y = 0; y < player.weapons.SlotSize(x); y++) {
-        if (player.mo.FindInventory(player.weapons.GetWeapon(x, y))) {
-          slots[slotCount++] = x;
-          break;
-        }
-      }
-    }
+    a *= alpha;
 
     // Draw occupied weapon slots
-    float xStart = scHalfWidth - ((slotCount * (iconSize + spacing)) / 2.0);
-    for (int x = 0; x < slotCount; x++) {
-      int ycount = 0;
-      for (int y = 0; y < player.weapons.SlotSize(slots[x]); y++) {
-        float yStart = size.y - bottomOffset + (vertSpacing * ycount);
-        Vector2 pos = (xStart + ((iconSize + spacing) * x), yStart) + offset;
+    for (int x = 0; x < drawSlotCount; x++) {
+      Vector2 colPos = startPos + (x * (iconSize + spacing), 0);
+      if (patWpnBar_shake) colPos += offset;
 
-        // Draw Slot #
-        if (ycount == 0) {
-          double width = fntSize.x * slotKeybinds[slots[x]].length();
-          double offx = -width / 2.0;
+      // Draw Slot #
+      if (patWpnBar_showKey) {
+        double offx = -(fntSize.X * slotKeybinds[drawSlots[x]].length()) / 2;
+        Screen.DrawText(fnt, Font.CR_WHITE,
+          (colPos.x + (iconSize / 2.0) + offx) / numScale,
+          (colPos.y - fntSize.Y - numVertSpacing) / numScale, 
+          slotKeybinds[drawSlots[x]],
+          DTA_VirtualWidthF, vSize.x / numScale,
+          DTA_VirtualHeightF, vSize.y / numScale,
+          DTA_KeepRatio, true,
+          DTA_Alpha, a * alpha,
+          DTA_Monospace,
+          MONO_CellCenter,
+          DTA_Spacing, int(fntSize.X / numScale),
+          DTA_Filtering, true
+        );
+      }
 
-          Screen.DrawText(fnt, Font.CR_WHITE, (pos.x + (iconSize / 2.0) + offx) / numScale, (pos.y - fntSize.y - numVertSpacing) / numScale, 
-            slotKeybinds[slots[x]],
-            DTA_VirtualWidthF, size.x / numScale, DTA_VirtualHeightF, size.y / numScale,
-            DTA_KeepRatio, true,
-            DTA_Alpha, a * alpha,
-            DTA_Monospace,
-            MONO_CellCenter,
-            DTA_Spacing, int(fntSize.x / numScale),
-            DTA_Filtering, true
-          );
-        }
+      int y1 = patWpnBar_reverse ? drawSlotSizes[x] - 1 : 0;
+      int y2 = patWpnBar_reverse ? -1 : drawSlotSizes[x];
+      int yStep = patWpnBar_reverse ? -1 : 1;
+      int yCount = 0;
 
+      for (int y = y1; y != y2; y += yStep) {
+        Vector2 pos = colPos + (0, vertSpacing * yCount);
+        
         // Draw weapon icon or placeholder
-        let type = player.weapons.GetWeapon(slots[x], y);
+        let type = player.weapons.GetWeapon(drawSlots[x], y);
         WeaponBase wep = WeaponBase(player.mo.FindInventory(type));
         SelacoWeapon sWeapon = SelacoWeapon(wep);
-        if (wep) {
-          int a1 = InvCount(wep.AmmoType2, -1);
-          int a2 = InvCount(wep.AmmoType1, -1);
-          bool usesAmmo = a1 + a2 >= -1;
-          bool hasAmmo = max(0, a1) + max(0, a2) > 0;
-          bool noAmmo = usesAmmo && !hasAmmo;
-          double thisAlpha = a * alpha * (noAmmo ? 0.5 : 1.0);
+        if (!wep) continue;
+        yCount++;
 
-          TextureID icon = wep.icon.isValid() ? wep.icon : wepEmpty;
-          if (TexMan.MakeReady(icon)) {
-            screen.DrawTexture(icon, true, pos.x, pos.y,
+        int a1 = InvCount(wep.AmmoType2, -1);
+        int a2 = InvCount(wep.AmmoType1, -1);
+        bool usesAmmo = a1 + a2 >= -1;
+        bool noAmmo = usesAmmo && !(max(0, a1) + max(0, a2) > 0);
+        double thisAlpha = a * (noAmmo ? 0.5 : 1.0);
+
+        TextureID icon = wep.icon.isValid() ? wep.icon : wepEmpty;
+        screen.DrawTexture(icon, true, pos.x, pos.y,
+          DTA_KeepRatio, true,
+          DTA_DestWidth, iconSize, DTA_DestHeight, iconSize,
+          DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y, 
+          DTA_Alpha, thisAlpha,
+          DTA_Filtering, true,
+          DTA_Desaturate, noAmmo ? 255 : 0
+        );
+
+        // Draw selection frame
+        if (curWeaponFound && wSlot == drawSlots[x] && wIndex == y) {
+          // Animate? 
+          double te = time - wChangeTime;
+          double etm = te / selInTime;
+          // center on icon
+          double posx = pos.x + (iconSize / 2.0);
+
+          if (te < selInTime) {
+            Vector2 isize = (selIconSize, selIconSize) * UIMath.Lerpf(1.25, 1.0, etm);
+            float offsetY = UIMath.Lerpf(selIconSize / 4.0, 0.0, etm);
+            screen.DrawTexture(selTex, true,
+              posx - (isize.x / 2.0),
+              pos.y - ((isize.y - selIconSize) / 2.0) + offsetY - 2,
               DTA_KeepRatio, true,
-              DTA_DestWidth, iconSize,
-              DTA_DestHeight, iconSize,
-              DTA_VirtualWidthF, size.x, DTA_VirtualHeightF, size.y, 
-              DTA_Alpha, thisAlpha,
-              DTA_Filtering, true,
-              DTA_Desaturate, noAmmo ? 255 : 0
+              DTA_DestWidthF, isize.x, DTA_DestHeightF, isize.y,
+              DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
+              DTA_Alpha, a * etm,
+              DTA_Filtering, true
             );
-          }
-
-          ycount++;
-
-          // Draw selection frame
-          if (curWeaponFound && wSlot == slots[x] && wIndex == y) {
-            // Animate? 
-            double te = time - wChangeTime;
-            double etm = te / selInTime;
-            // center on icon
-            double posx = pos.x + (iconSize / 2.0);
-
-            if (TexMan.MakeReady(selTex)) {
-              if (te < selInTime) {
-                Vector2 isize = (selIconSizeX, selIconSizeY) * UIMath.Lerpf(1.25, 1.0, etm);
-                float offsetY = UIMath.Lerpf(selIconSizeY / 4.0, 0.0, etm);
-                screen.DrawTexture(selTex, true, posx - (isize.x / 2.0), pos.y - ((isize.y - selIconSizeY) / 2.0) + offsetY - 2,
-                  DTA_KeepRatio, true,
-                  DTA_DestWidthF, isize.x,
-                  DTA_DestHeightF, isize.y,
-                  DTA_VirtualWidthF, size.x, DTA_VirtualHeightF, size.y, 
-                  DTA_Alpha, a * alpha * etm,
-                  DTA_Filtering, true
-                );
-              } else {
-                screen.DrawTexture(selTex, true, posx - (selIconSizeX / 2.0), pos.y - 2,
-                  DTA_KeepRatio, true,
-                  DTA_DestWidth, selIconSizeX,
-                  DTA_DestHeight, selIconSizeY,
-                  DTA_VirtualWidthF, size.x, DTA_VirtualHeightF, size.y, 
-                  DTA_Alpha, a * alpha,
-                  DTA_Filtering, true
-                );
-              }
-            }
-          }
-
-          // Draw ammo count
-          if (usesAmmo) {
-            string ammoCount;
-
-            if (d && (d.hasBottomLessMags || (sWeapon && sWeapon.hasUpgradeClass("BottomlessTrait")))) {
-              a1 = max(0, a1) + max(0, a2);
-              ammoCount = String.Format("%d", a1);
-            } else {
-              ammoCount = String.Format("%s%s%s", 
-                a1 >= 0 ? ""..a1 : "",
-                a1 >= 0 && a2 >= 0 ? "/" : "",
-                a2 >= 0 ? ""..a2 : ""
-              );
-            }
-            int ammoCountWidth = fnt.StringWidth(ammoCount) * numLowerScale;
-            Screen.DrawText(fnt, Font.CR_WHITE, (pos.x + (iconSize / 2.0) - (ammoCountWidth / 2.0)) / numLowerScale, (pos.y + iconSize + numLowerVertSpacing) / numLowerScale, 
-              ammoCount,
-              DTA_VirtualWidthF, size.x / numLowerScale, DTA_VirtualHeightF, size.y / numLowerScale,
+          } else {
+            screen.DrawTexture(selTex, true, posx - (selIconSize / 2.0), pos.y - 2,
               DTA_KeepRatio, true,
-              DTA_Alpha, thisAlpha,
+              DTA_DestWidth, selIconSize, DTA_DestHeight, selIconSize,
+              DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
+              DTA_Alpha, a,
               DTA_Filtering, true
             );
           }
+        }
+
+        // Draw ammo count
+        if (usesAmmo && patWpnBar_showAmmo) {
+          string ammoCount;
+
+          if (d && (d.hasBottomLessMags || (sWeapon && sWeapon.hasUpgradeClass("BottomlessTrait")))) {
+            a1 = max(0, a1) + max(0, a2);
+            ammoCount = String.Format("%d", a1);
+          } else {
+            ammoCount = String.Format("%s%s%s", 
+              a1 >= 0 ? ""..a1 : "",
+              a1 >= 0 && a2 >= 0 ? "/" : "",
+              a2 >= 0 ? ""..a2 : ""
+            );
+          }
+          int ammoCountWidth = fnt.StringWidth(ammoCount) * numLowerScale;
+          Screen.DrawText(fnt, Font.CR_WHITE,
+            (pos.x + (iconSize / 2.0) - (ammoCountWidth / 2.0)) / numLowerScale,
+            (pos.y + iconSize + numLowerVertSpacing) / numLowerScale, 
+            ammoCount,
+            DTA_VirtualWidthF, vSize.x / numLowerScale,
+            DTA_VirtualHeightF, vSize.y / numLowerScale,
+            DTA_KeepRatio, true,
+            DTA_Alpha, thisAlpha,
+            DTA_Filtering, true
+          );
         }
       }
     }

@@ -1,0 +1,8 @@
+nosave int patWpnBar_location = 0;
+nosave int patWpnBar_yOffset = 0;
+nosave float patWpnBar_scale = 1;
+nosave float patWpnBar_duration = 2;
+nosave bool patWpnBar_reverse = false;
+nosave bool patWpnBar_shake = true;
+nosave bool patWpnBar_showKey = true;
+nosave bool patWpnBar_showAmmo = true;

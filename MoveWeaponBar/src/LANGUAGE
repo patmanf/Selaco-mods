@@ -1,0 +1,16 @@
+[enu default] 
+
+PAT_WBAR_TITLE="Movable Weapon Bar";
+
+PAT_WBAR_CFG_LOCATION = "Location";
+PAT_WBAR_CFG_LOCATION_0 = "Bottom";
+PAT_WBAR_CFG_LOCATION_1 = "Top";
+PAT_WBAR_CFG_LOCATION_2 = "Top Left";
+PAT_WBAR_CFG_LOCATION_3 = "Top Right";
+
+PAT_WBAR_CFG_YOFFSET = "Vertical Offset";
+PAT_WBAR_CFG_SCALE = "Scale";
+PAT_WBAR_CFG_DURATION = "Visible Duration";
+PAT_WBAR_CFG_SHOWKEY = "Show Keybind";
+PAT_WBAR_CFG_SHOWAMMO = "Show Ammo";
+PAT_WBAR_CFG_SHAKE = "Shake";

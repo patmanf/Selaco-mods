@@ -1,0 +1,20 @@
+AddOptionMenu "ModOptionsMenu"
+{
+  ModHeader "$PAT_WBAR_TITLE", "patman", "", "/Graphics/pat_MoveWeaponBar.png"
+
+  Option "$PAT_WBAR_CFG_LOCATION", "patWpnBar_location", "patWpnBar_location"
+  Slider "$PAT_WBAR_CFG_YOFFSET", "patWpnBar_yOffset", 0, 100, 5, 0
+  Slider "$PAT_WBAR_CFG_SCALE", "patWpnBar_scale", 0.5, 1.5, 0.25, 2
+  Slider "$PAT_WBAR_CFG_DURATION", "patWpnBar_duration", 0.5, 4, 0.5, 1
+  Option "$PAT_WBAR_CFG_SHOWKEY", "patWpnBar_showKey", "YesOrNo"
+  Option "$PAT_WBAR_CFG_SHOWAMMO", "patWpnBar_showAmmo", "YesOrNo"
+  Option "$PAT_WBAR_CFG_SHAKE", "patWpnBar_shake", "OnOff"
+}
+
+OptionValue "patWpnBar_location"
+{
+  0, "$PAT_WBAR_CFG_LOCATION_0"
+  1, "$PAT_WBAR_CFG_LOCATION_1"
+  2, "$PAT_WBAR_CFG_LOCATION_2"
+  3, "$PAT_WBAR_CFG_LOCATION_3"
+}
