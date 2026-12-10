@@ -57,15 +57,18 @@ class Weaponbar ui {
 
   void updateDrawVars() {
     if (bstate == BAR_HIDDEN) return;
+
     float s = patWpnBar_scale;
     spacing = 20 * s;
     vertSpacing = 105 * s;
     iconSize = 64 * s;
     selIconSize = 72 * s;
-    numScale = 1.1 * s;
-    numLowerScale = 0.85 * s;
-    numVertSpacing = 7 * s;
-    numLowerVertSpacing = 10 * s;
+
+    float fs = s * patWpnBar_fontScale;
+    numScale = 1.1 * fs;
+    numLowerScale = 0.85 * fs;
+    numVertSpacing = 7 * fs;
+    numLowerVertSpacing = 10 * fs;
 
     if (!patWpnBar_showAmmo)
       vertSpacing -= numVertSpacing + numLowerVertSpacing;

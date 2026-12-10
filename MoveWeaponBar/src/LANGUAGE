@@ -10,6 +10,7 @@ PAT_WBAR_CFG_LOCATION_3 = "Top Right";
 
 PAT_WBAR_CFG_YOFFSET = "Vertical Offset";
 PAT_WBAR_CFG_SCALE = "Scale";
+PAT_WBAR_CFG_FONTSCALE = "Font Scale";
 PAT_WBAR_CFG_DURATION = "Visible Duration";
 PAT_WBAR_CFG_SHOWKEY = "Show Keybind";
 PAT_WBAR_CFG_SHOWAMMO = "Show Ammo";
