@@ -9,13 +9,13 @@ AddOptionMenu "ModOptionsMenu"
   Option "$PAT_WBAR_CFG_SHOWKEY", "patWpnBar_showKey", "YesOrNo"
   Option "$PAT_WBAR_CFG_SHOWAMMO", "patWpnBar_showAmmo", "YesOrNo"
   Option "$PAT_WBAR_CFG_SHAKE", "patWpnBar_shake", "OnOff"
-Slider "$PAT_WBAR_CFG_DURATION", "patWpnBar_duration", 0.5, 4, 0.5, 1
+  Slider "$PAT_WBAR_CFG_DURATION", "patWpnBar_duration", 0.5, 4, 0.5, 1
 }
 
 OptionValue "patWpnBar_location"
 {
   0, "$PAT_WBAR_CFG_LOCATION_0"
-  1, "$PAT_WBAR_CFG_LOCATION_1"
   2, "$PAT_WBAR_CFG_LOCATION_2"
+  1, "$PAT_WBAR_CFG_LOCATION_1"
   3, "$PAT_WBAR_CFG_LOCATION_3"
 }
