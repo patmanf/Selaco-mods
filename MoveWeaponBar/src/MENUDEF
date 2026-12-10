@@ -4,6 +4,7 @@ AddOptionMenu "ModOptionsMenu"
 
   Option "$PAT_WBAR_CFG_LOCATION", "patWpnBar_location", "patWpnBar_location"
   Slider "$PAT_WBAR_CFG_YOFFSET", "patWpnBar_yOffset", 0, 100, 5, 0
+  Slider "$PAT_WBAR_CFG_SPACING", "patWpnBar_spacing", -10, 20, 5, 0
   Slider "$PAT_WBAR_CFG_SCALE", "patWpnBar_scale", 0.5, 1.5, 0.25, 2
   Slider "$PAT_WBAR_CFG_FONTSCALE", "patWpnBar_fontScale", 0.5, 1, 0.25, 2
   Option "$PAT_WBAR_CFG_SHOWKEY", "patWpnBar_showKey", "YesOrNo"

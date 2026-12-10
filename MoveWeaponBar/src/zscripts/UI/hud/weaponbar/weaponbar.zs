@@ -57,10 +57,8 @@ class Weaponbar ui {
 
   void updateDrawVars() {
     if (bstate == BAR_HIDDEN) return;
-
+    
     float s = patWpnBar_scale;
-    spacing = 20 * s;
-    vertSpacing = 105 * s;
     iconSize = 64 * s;
     selIconSize = 72 * s;
 
@@ -70,8 +68,11 @@ class Weaponbar ui {
     numVertSpacing = 7 * fs;
     numLowerVertSpacing = 10 * fs;
 
-    if (!patWpnBar_showAmmo)
-      vertSpacing -= numVertSpacing + numLowerVertSpacing;
+    spacing = patWpnBar_spacing * s;
+    if (patWpnBar_showAmmo)
+      vertSpacing = (88 * s) + numVertSpacing + numLowerVertSpacing;
+    else
+      vertSpacing = (68 + patWpnBar_spacing) * s;
 
     fntSize = (fnt.GetCharWidth("0"), fnt.GetHeight()) * numScale;
 
@@ -240,6 +241,8 @@ class Weaponbar ui {
       a *= bstate == BAR_APPEARING ? stateTM : 1.0 - stateTM;
     a *= alpha;
 
+    Vector2 selectPos;
+
     // Draw occupied weapon slots
     for (int x = 0; x < drawSlotCount; x++) {
       Vector2 colPos = startPos + (x * (iconSize + spacing), 0);
@@ -278,6 +281,9 @@ class Weaponbar ui {
         if (!wep) continue;
         yCount++;
 
+        if (curWeaponFound && wSlot == drawSlots[x] && wIndex == y)
+          selectPos = pos;
+
         int a1 = InvCount(wep.AmmoType2, -1);
         int a2 = InvCount(wep.AmmoType1, -1);
         bool usesAmmo = a1 + a2 >= -1;
@@ -293,37 +299,6 @@ class Weaponbar ui {
           DTA_Filtering, true,
           DTA_Desaturate, noAmmo ? 255 : 0
         );
-
-        // Draw selection frame
-        if (curWeaponFound && wSlot == drawSlots[x] && wIndex == y) {
-          // Animate? 
-          double te = time - wChangeTime;
-          double etm = te / selInTime;
-          // center on icon
-          double posx = pos.x + (iconSize / 2.0);
-
-          if (te < selInTime) {
-            Vector2 isize = (selIconSize, selIconSize) * UIMath.Lerpf(1.25, 1.0, etm);
-            float offsetY = UIMath.Lerpf(selIconSize / 4.0, 0.0, etm);
-            screen.DrawTexture(selTex, true,
-              posx - (isize.x / 2.0),
-              pos.y - ((isize.y - selIconSize) / 2.0) + offsetY - 2,
-              DTA_KeepRatio, true,
-              DTA_DestWidthF, isize.x, DTA_DestHeightF, isize.y,
-              DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
-              DTA_Alpha, a * etm,
-              DTA_Filtering, true
-            );
-          } else {
-            screen.DrawTexture(selTex, true, posx - (selIconSize / 2.0), pos.y - 2,
-              DTA_KeepRatio, true,
-              DTA_DestWidth, selIconSize, DTA_DestHeight, selIconSize,
-              DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
-              DTA_Alpha, a,
-              DTA_Filtering, true
-            );
-          }
-        }
 
         // Draw ammo count
         if (usesAmmo && patWpnBar_showAmmo) {
@@ -352,6 +327,35 @@ class Weaponbar ui {
           );
         }
       }
+    }
+    
+    // Draw selection frame
+    // Animate? 
+    double te = time - wChangeTime;
+    double etm = te / selInTime;
+    // center on icon
+    selectPos.X += iconSize / 2.0;
+
+    if (te < selInTime) {
+      Vector2 isize = (selIconSize, selIconSize) * UIMath.Lerpf(1.25, 1.0, etm);
+      float offsetY = UIMath.Lerpf(selIconSize / 4.0, 0.0, etm);
+      screen.DrawTexture(selTex, true,
+        selectPos.X - (isize.x / 2.0),
+        selectPos.Y - ((isize.y - selIconSize) / 2.0) + offsetY - 2,
+        DTA_KeepRatio, true,
+        DTA_DestWidthF, isize.x, DTA_DestHeightF, isize.y,
+        DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
+        DTA_Alpha, a * etm,
+        DTA_Filtering, true
+      );
+    } else {
+      screen.DrawTexture(selTex, true, selectPos.X - (selIconSize / 2.0), selectPos.Y - 2,
+        DTA_KeepRatio, true,
+        DTA_DestWidth, selIconSize, DTA_DestHeight, selIconSize,
+        DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
+        DTA_Alpha, a,
+        DTA_Filtering, true
+      );
     }
   }
 }
