@@ -79,11 +79,13 @@ class Weaponbar ui {
     // Find occupied weapon slots
     drawSlotCount = 0;
     for (int x = 0; x < 10; x++) {
-      int slotSize = player.weapons.SlotSize(x);
+int slot = patWpnBar_slot0Last ? (x + 1) % 10 : x;
+
+      int slotSize = player.weapons.SlotSize(slot);
       for (int y = 0; y < slotSize; y++) {
-        if (player.mo.FindInventory(player.weapons.GetWeapon(x, y))) {
+        if (player.mo.FindInventory(player.weapons.GetWeapon(slot, y))) {
           drawSlotSizes[drawSlotCount] = slotSize;
-          drawSlots[drawSlotCount++] = x;
+          drawSlots[drawSlotCount++] = slot;
           break;
         }
       }

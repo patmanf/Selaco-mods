@@ -8,3 +8,4 @@ nosave bool patWpnBar_reverse = false;
 nosave bool patWpnBar_shake = true;
 nosave bool patWpnBar_showKey = true;
 nosave bool patWpnBar_showAmmo = true;
+nosave bool patWpnBar_slot0Last = false;

@@ -16,3 +16,4 @@ PAT_WBAR_CFG_DURATION = "Visible Duration";
 PAT_WBAR_CFG_SHOWKEY = "Show Keybind";
 PAT_WBAR_CFG_SHOWAMMO = "Show Ammo";
 PAT_WBAR_CFG_SHAKE = "Shake";
+PAT_WBAR_CFG_SLOT0LAST = "Slot 0 is last";
