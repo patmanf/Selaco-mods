@@ -1,5 +1,5 @@
 you can move the weapon bar and also some other settings
 
-<img width="1632" height="950" src="https://github.com/user-attachments/assets/c88a7b46-83f6-4c21-9e14-e5236ff77628" />
+<img width="1548" height="1243" alt="setting" src="https://github.com/user-attachments/assets/85f8ee21-16b2-43c1-b6ee-cb4cb2260d40" />
 
 workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3853703157
