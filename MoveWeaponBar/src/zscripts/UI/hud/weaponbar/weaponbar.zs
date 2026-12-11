@@ -241,6 +241,7 @@ class Weaponbar ui {
       a *= bstate == BAR_APPEARING ? stateTM : 1.0 - stateTM;
     a *= alpha;
 
+    bool drawSelect;
     Vector2 selectPos;
 
     // Draw occupied weapon slots
@@ -281,8 +282,10 @@ class Weaponbar ui {
         if (!wep) continue;
         yCount++;
 
-        if (curWeaponFound && wSlot == drawSlots[x] && wIndex == y)
+        if (curWeaponFound && wSlot == drawSlots[x] && wIndex == y) {
+          drawSelect = true;
           selectPos = pos;
+}
 
         int a1 = InvCount(wep.AmmoType2, -1);
         int a2 = InvCount(wep.AmmoType1, -1);
@@ -330,6 +333,7 @@ class Weaponbar ui {
     }
     
     // Draw selection frame
+if (drawSelect) {
     // Animate? 
     double te = time - wChangeTime;
     double etm = te / selInTime;
@@ -356,6 +360,7 @@ class Weaponbar ui {
         DTA_Alpha, a,
         DTA_Filtering, true
       );
+}
     }
   }
 }
