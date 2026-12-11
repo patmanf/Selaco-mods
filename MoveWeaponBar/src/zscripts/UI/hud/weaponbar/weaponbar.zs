@@ -79,7 +79,7 @@ class Weaponbar ui {
     // Find occupied weapon slots
     drawSlotCount = 0;
     for (int x = 0; x < 10; x++) {
-int slot = patWpnBar_slot0Last ? (x + 1) % 10 : x;
+      int slot = patWpnBar_slot0Last ? (x + 1) % 10 : x;
 
       int slotSize = player.weapons.SlotSize(slot);
       for (int y = 0; y < slotSize; y++) {
@@ -91,19 +91,20 @@ int slot = patWpnBar_slot0Last ? (x + 1) % 10 : x;
       }
     }
     
+    int xOff = patWpnBar_xOffset * 8;
     switch (patWpnBar_location) {
       case 2:   // left
-        startPos.X = 5;
+        startPos.X = 5 + xOff;
         break;
       case 3:   // right
-        startPos.X = virtualScreenSize.X - (drawSlotCount * (iconSize + spacing)) - 5;
+        startPos.X = virtualScreenSize.X - (drawSlotCount * (iconSize + spacing)) - 5 - xOff;
         break;
       default:  // center
-        startPos.X = (virtualScreenSize.x / 2.0) - ((drawSlotCount * (iconSize + spacing)) / 2.0);
+        startPos.X = (virtualScreenSize.x / 2.0) - ((drawSlotCount * (iconSize + spacing)) / 2.0) + xOff;
         break;
     }
 
-    int yOff = patWpnBar_yOffset * 10;
+    int yOff = patWpnBar_yOffset * 8;
     switch (patWpnBar_location) {
       case 0:   // bottom
         startPos.Y = virtualScreenSize.Y - 305 - yOff;
@@ -287,7 +288,7 @@ int slot = patWpnBar_slot0Last ? (x + 1) % 10 : x;
         if (curWeaponFound && wSlot == drawSlots[x] && wIndex == y) {
           drawSelect = true;
           selectPos = pos;
-}
+        }
 
         int a1 = InvCount(wep.AmmoType2, -1);
         int a2 = InvCount(wep.AmmoType1, -1);
@@ -335,34 +336,34 @@ int slot = patWpnBar_slot0Last ? (x + 1) % 10 : x;
     }
     
     // Draw selection frame
-if (drawSelect) {
-    // Animate? 
-    double te = time - wChangeTime;
-    double etm = te / selInTime;
-    // center on icon
-    selectPos.X += iconSize / 2.0;
+    if (drawSelect) {
+      // Animate? 
+      double te = time - wChangeTime;
+      double etm = te / selInTime;
+      // center on icon
+      selectPos.X += iconSize / 2.0;
 
-    if (te < selInTime) {
-      Vector2 isize = (selIconSize, selIconSize) * UIMath.Lerpf(1.25, 1.0, etm);
-      float offsetY = UIMath.Lerpf(selIconSize / 4.0, 0.0, etm);
-      screen.DrawTexture(selTex, true,
-        selectPos.X - (isize.x / 2.0),
-        selectPos.Y - ((isize.y - selIconSize) / 2.0) + offsetY - 2,
-        DTA_KeepRatio, true,
-        DTA_DestWidthF, isize.x, DTA_DestHeightF, isize.y,
-        DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
-        DTA_Alpha, a * etm,
-        DTA_Filtering, true
-      );
-    } else {
-      screen.DrawTexture(selTex, true, selectPos.X - (selIconSize / 2.0), selectPos.Y - 2,
-        DTA_KeepRatio, true,
-        DTA_DestWidth, selIconSize, DTA_DestHeight, selIconSize,
-        DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
-        DTA_Alpha, a,
-        DTA_Filtering, true
-      );
-}
+      if (te < selInTime) {
+        Vector2 isize = (selIconSize, selIconSize) * UIMath.Lerpf(1.25, 1.0, etm);
+        float offsetY = UIMath.Lerpf(selIconSize / 4.0, 0.0, etm);
+        screen.DrawTexture(selTex, true,
+          selectPos.X - (isize.x / 2.0),
+          selectPos.Y - ((isize.y - selIconSize) / 2.0) + offsetY - 2,
+          DTA_KeepRatio, true,
+          DTA_DestWidthF, isize.x, DTA_DestHeightF, isize.y,
+          DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
+          DTA_Alpha, a * etm,
+          DTA_Filtering, true
+        );
+      } else {
+        screen.DrawTexture(selTex, true, selectPos.X - (selIconSize / 2.0), selectPos.Y - 2,
+          DTA_KeepRatio, true,
+          DTA_DestWidth, selIconSize, DTA_DestHeight, selIconSize,
+          DTA_VirtualWidthF, vSize.x, DTA_VirtualHeightF, vSize.y,
+          DTA_Alpha, a,
+          DTA_Filtering, true
+        );
+      }
     }
   }
 }

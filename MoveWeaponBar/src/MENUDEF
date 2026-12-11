@@ -3,7 +3,8 @@ AddOptionMenu "ModOptionsMenu"
   ModHeader "$PAT_WBAR_TITLE", "patman", "", "/Graphics/pat_MoveWeaponBar.png"
 
   Option "$PAT_WBAR_CFG_LOCATION", "patWpnBar_location", "patWpnBar_location"
-  Slider "$PAT_WBAR_CFG_YOFFSET", "patWpnBar_yOffset", 0, 100, 5, 0
+  Slider "$PAT_WBAR_CFG_XOFFSET", "patWpnBar_xOffset", -100, 100, 1, 0
+  Slider "$PAT_WBAR_CFG_YOFFSET", "patWpnBar_yOffset", 0, 100, 1, 0
   Slider "$PAT_WBAR_CFG_SPACING", "patWpnBar_spacing", -10, 20, 5, 0
   Slider "$PAT_WBAR_CFG_SCALE", "patWpnBar_scale", 0.5, 1.5, 0.25, 2
   Space 10
@@ -12,7 +13,7 @@ AddOptionMenu "ModOptionsMenu"
   Slider "$PAT_WBAR_CFG_FONTSCALE", "patWpnBar_fontScale", 0.5, 1, 0.25, 2
   Space 10
   Slider "$PAT_WBAR_CFG_DURATION", "patWpnBar_duration", 0.5, 4, 0.5, 1
-Option "$PAT_WBAR_CFG_SLOT0LAST", "patWpnBar_slot0Last", "YesOrNo"
+  Option "$PAT_WBAR_CFG_SLOT0LAST", "patWpnBar_slot0Last", "YesOrNo"
   Option "$PAT_WBAR_CFG_SHAKE", "patWpnBar_shake", "OnOff"
 }
 

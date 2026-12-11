@@ -8,6 +8,7 @@ PAT_WBAR_CFG_LOCATION_1 = "Top";
 PAT_WBAR_CFG_LOCATION_2 = "Top Left";
 PAT_WBAR_CFG_LOCATION_3 = "Top Right";
 
+PAT_WBAR_CFG_XOFFSET = "Horizontal Offset";
 PAT_WBAR_CFG_YOFFSET = "Vertical Offset";
 PAT_WBAR_CFG_SCALE = "Scale";
 PAT_WBAR_CFG_FONTSCALE = "Font Scale";

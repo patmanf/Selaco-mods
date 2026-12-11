@@ -1,4 +1,5 @@
 nosave int patWpnBar_location = 0;
+nosave int patWpnBar_xOffset = 0;
 nosave int patWpnBar_yOffset = 0;
 nosave int patWpnBar_spacing = 20;
 nosave float patWpnBar_scale = 1;
